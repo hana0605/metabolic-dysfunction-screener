@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- 보안: 이 사이트의 파일만 실행·로드하고, 외부 전송·폼 제출·삽입 공격 경로를 막는다 -->
+  <meta http-equiv="Content-Security-Policy"
+        content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <link rel="icon" href="data:,">
+  <title>숨은 대사위험 스크리너</title>
+  <link rel="preload" href="assets/fonts/Pretendard-Regular.subset.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="appbar">
+    <div class="appbar-in">
+      <div class="brand">
+        <svg class="brand-mark" viewBox="0 0 54 14" aria-hidden="true">
+          <rect x="0" y="0" width="9" height="14" rx="2"/><rect x="11" y="0" width="9" height="14" rx="2"/>
+          <rect x="22" y="0" width="9" height="14" rx="2" class="on"/><rect x="33" y="0" width="9" height="14" rx="2" class="on"/>
+          <rect x="44" y="0" width="9" height="14" rx="2"/>
+        </svg>
+        <div>
+          <h1>숨은 대사위험 스크리너</h1>
+          <p>정상체중이라 지나치기 쉬운 대사위험을, 혈액검사 전에 문진과 허리둘레로 가려냅니다</p>
+        </div>
+      </div>
+      <p class="privacy">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 7V5a3.5 3.5 0 0 1 7 0v2" fill="none" stroke="currentColor" stroke-width="1.4"/><rect x="2.75" y="7" width="10.5" height="7.25" rx="1.5" fill="currentColor"/></svg>
+        모든 계산은 이 브라우저 안에서만 이루어지며, 입력값은 저장되거나 전송되지 않습니다
+      </p>
+    </div>
+  </header>
+
+  <div class="shell">
+    <aside class="intake" aria-label="검진표 입력">
+      <div id="demo-banner" class="notice warn" hidden>데모 모드: 합성 데이터로 학습한 모델입니다. 실제 KNHANES로 다시 학습하기 전까지 확률·백분위는 의미가 없습니다.</div>
+
+      <section class="block" aria-labelledby="basic-h">
+        <h2 id="basic-h">기본 정보</h2>
+        <div class="grid">
+          <label class="field span2"><span class="lab">이름 <em>선택, 리포트에만 표시</em></span>
+            <input id="name" type="text" maxlength="40" autocomplete="off"></label>
+          <label class="field"><span class="lab">나이</span>
+            <span class="unit-wrap"><input id="age" type="number" min="19" max="100" step="1" value="35" inputmode="numeric"><span class="unit">세</span></span></label>
+          <div class="field"><span class="lab" id="sex-lab">성별</span>
+            <div class="seg" role="radiogroup" aria-labelledby="sex-lab">
+              <label><input type="radio" name="sex" value="F" checked><span>여성</span></label>
+              <label><input type="radio" name="sex" value="M"><span>남성</span></label>
+            </div>
+          </div>
+          <label class="field"><span class="lab">키</span>
+            <span class="unit-wrap"><input id="height" type="number" min="120" max="220" step="0.5" value="163" inputmode="decimal"><span class="unit">cm</span></span></label>
+          <label class="field"><span class="lab">체중</span>
+            <span class="unit-wrap"><input id="weight" type="number" min="30" max="200" step="0.5" value="56" inputmode="decimal"><span class="unit">kg</span></span></label>
+          <label class="field span2"><span class="lab">허리둘레 <em>배꼽 높이에서 줄자로 잰 값</em></span>
+            <span class="unit-wrap half"><input id="waist" type="number" min="40" max="200" step="0.5" placeholder="예: 76" inputmode="decimal"><span class="unit">cm</span></span></label>
+        </div>
+        <p class="bmi-line"><strong id="bmi-val">BMI -</strong> <span id="bmi-cat"></span></p>
+      </section>
+
+      <section class="block" aria-labelledby="life-h">
+        <h2 id="life-h">생활습관</h2>
+        <div class="field"><span class="lab" id="smk-lab">흡연</span>
+          <div class="seg" role="radiogroup" aria-labelledby="smk-lab">
+            <label><input type="radio" name="smoking" value="비흡연" checked><span>비흡연</span></label>
+            <label><input type="radio" name="smoking" value="과거 흡연"><span>과거 흡연</span></label>
+            <label><input type="radio" name="smoking" value="현재 흡연"><span>현재 흡연</span></label>
+          </div>
+          <small>평생 담배 5갑(100개비) 미만이면 비흡연</small>
+        </div>
+        <label class="field"><span class="lab">최근 1년 음주 빈도</span><select id="alcohol"></select></label>
+        <label class="check pa"><input id="pa" type="checkbox"><span>유산소 신체활동 실천<small>주 중강도 2시간 30분 이상 또는 고강도 1시간 15분 이상</small></span></label>
+        <div class="sleep-box">
+          <span class="lab">수면 <em>평소 하루에 실제로 자는 시간</em></span>
+          <div class="sleep-grid">
+            <label class="field"><span class="sg-h">주중(일하는 날)</span><span class="unit-wrap"><input id="sleep-wd" type="number" inputmode="numeric" min="1" max="16" step="1" value="7"><span class="unit">시간</span></span></label>
+            <label class="field"><span class="sg-h">주말(쉬는 날)</span><span class="unit-wrap"><input id="sleep-we" type="number" inputmode="numeric" min="1" max="16" step="1" value="8"><span class="unit">시간</span></span></label>
+          </div>
+          <small id="sleep-val">하루 평균 수면 -</small>
+        </div>
+        <div class="grid diet">
+          <label class="field"><span class="lab">아침식사</span><select id="breakfast"></select></label>
+          <label class="field"><span class="lab">외식</span><select id="eatout"></select></label>
+        </div>
+      </section>
+
+      <section class="block" aria-labelledby="fh-h">
+        <h2 id="fh-h">가족력</h2>
+        <p class="hint">부모나 형제자매 중 의사에게 진단받은 사람이 있으면 체크하세요.</p>
+        <div class="checks row">
+          <label class="check"><input id="fh-htn" type="checkbox"><span>고혈압</span></label>
+          <label class="check"><input id="fh-dm" type="checkbox"><span>당뇨병</span></label>
+          <label class="check"><input id="fh-lipid" type="checkbox"><span>고지혈증</span></label>
+        </div>
+      </section>
+
+      <section class="block" aria-labelledby="exam-h">
+        <h2 id="exam-h">검진 수치 <em class="opt">있으면 입력</em></h2>
+        <p class="hint">건강검진 결과지가 있을 때 '검진 결과 해석'에 씁니다. 받지 않은 검사는 비워 두세요.</p>
+        <div class="grid">
+          <label class="field"><span class="lab">수축기 혈압</span>
+            <span class="unit-wrap"><input id="sbp" type="number" min="60" max="260" step="1" placeholder="예: 118" inputmode="numeric"><span class="unit">mmHg</span></span></label>
+          <label class="field"><span class="lab">이완기 혈압</span>
+            <span class="unit-wrap"><input id="dbp" type="number" min="30" max="160" step="1" placeholder="예: 76" inputmode="numeric"><span class="unit">mmHg</span></span></label>
+          <label class="field span2"><span class="lab">공복혈당</span>
+            <span class="unit-wrap half"><input id="glucose" type="number" min="40" max="600" step="1" placeholder="예: 95" inputmode="numeric"><span class="unit">mg/dL</span></span></label>
+          <label class="field"><span class="lab">중성지방</span>
+            <span class="unit-wrap"><input id="tg" type="number" min="10" max="3000" step="1" placeholder="예: 110" inputmode="numeric"><span class="unit">mg/dL</span></span></label>
+          <label class="field"><span class="lab">HDL 콜레스테롤</span>
+            <span class="unit-wrap"><input id="hdl" type="number" min="5" max="200" step="1" placeholder="예: 55" inputmode="numeric"><span class="unit">mg/dL</span></span></label>
+        </div>
+        <details class="fold">
+          <summary>복용 중인 약</summary>
+          <div class="checks">
+            <label class="check"><input id="on-htn" type="checkbox"><span>혈압약</span></label>
+            <label class="check"><input id="on-dm" type="checkbox"><span>당뇨약(인슐린 포함)</span></label>
+            <label class="check"><input id="on-lipid" type="checkbox"><span>이상지질혈증약</span></label>
+          </div>
+        </details>
+      </section>
+
+      <div class="intake-foot">
+        <button id="download" class="primary" type="button" disabled>리포트 저장</button>
+        <small>HTML 파일로 저장됩니다. 브라우저에서 인쇄하면 PDF가 됩니다.</small>
+      </div>
+    </aside>
+
+    <main class="stage">
+      <nav class="tabs" role="tablist" aria-label="보기">
+        <button role="tab" id="tab-pre" aria-controls="panel-pre" aria-selected="true">검사 전 선별</button>
+        <button role="tab" id="tab-post" aria-controls="panel-post" aria-selected="false">검진 결과 해석</button>
+        <button role="tab" id="tab-res" aria-controls="panel-res" aria-selected="false">연구 근거</button>
+      </nav>
+
+      <section id="panel-pre" role="tabpanel" aria-labelledby="tab-pre" class="panel">
+        <div id="pre-out" aria-live="polite"></div>
+      </section>
+
+      <section id="panel-post" role="tabpanel" aria-labelledby="tab-post" class="panel" hidden>
+        <div id="post-out" aria-live="polite"></div>
+      </section>
+
+      <section id="panel-res" role="tabpanel" aria-labelledby="tab-res" class="panel" hidden>
+        <div id="res-out"></div>
+      </section>
+
+      <footer class="foot">
+        <p>이 도구는 건강검진 결과 해석을 돕는 보조 자료이며 의학적 진단을 대신하지 않습니다. 결과에 대한 판단과 추가 검사 여부는 의료진과 상의하세요.</p>
+        <p>판정 기준: 수정 NCEP-ATP III, 대한비만학회 한국인 복부비만 기준, 국가건강검진 검사항목별 판정기준. 모델: 국민건강영양조사(KNHANES) 기반 로지스틱 회귀. <span id="meta-line"></span></p>
+      </footer>
+    </main>
+  </div>
+
+  <script src="model_data.js"></script>
+  <script src="logic.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
